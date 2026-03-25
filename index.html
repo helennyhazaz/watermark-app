@@ -2,182 +2,236 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>מוסיף Watermark אוטומטי</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Watermark | helenny</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      background: #0f0f14;
+      color: #f0f0f0;
       min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 24px 40px;
+      border-bottom: 1px solid #2a2a3e;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      padding: 40px 20px;
-      color: #fff;
+      gap: 14px;
     }
-    h1 {
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-      background: linear-gradient(90deg, #f7971e, #ffd200);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-align: center;
-    }
-    .subtitle {
-      color: #aaa;
-      margin-bottom: 40px;
-      text-align: center;
-      font-size: 1rem;
-    }
+    header h1 { font-size: 1.6rem; font-weight: 700; }
+    header span { font-size: 1.8rem; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
     .card {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 20px;
-      padding: 30px;
-      width: 100%;
-      max-width: 750px;
-      backdrop-filter: blur(10px);
-    }
-    #drop-zone {
-      border: 2px dashed rgba(255,255,255,0.3);
-      border-radius: 15px;
-      padding: 50px 20px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.3s;
+      background: #1a1a2e;
+      border: 1px solid #2a2a3e;
+      border-radius: 16px;
+      padding: 28px;
       margin-bottom: 24px;
     }
-    #drop-zone:hover, #drop-zone.dragover {
-      border-color: #ffd200;
-      background: rgba(255,210,0,0.07);
-    }
-    #drop-zone .icon { font-size: 3rem; margin-bottom: 12px; }
-    #drop-zone p { color: #aaa; font-size: 0.95rem; margin-top: 8px; }
-    #file-input { display: none; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 20px; color: #a78bfa; display: flex; align-items: center; gap: 8px; }
 
-    .controls {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .control-group.full { grid-column: 1 / -1; }
-    label {
-      font-size: 0.85rem;
-      color: #ccc;
-    }
-    input[type="text"], select, input[type="range"] {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 8px;
-      color: #fff;
-      padding: 8px 12px;
-      font-size: 0.95rem;
-      width: 100%;
-    }
-    input[type="color"] {
-      width: 50px;
-      height: 38px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      background: none;
-    }
-    .color-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .range-row span {
-      min-width: 32px;
-      text-align: left;
-      color: #ffd200;
-      font-weight: bold;
-    }
-    select option { background: #1a1a2e; }
-    .btn {
-      padding: 12px 28px;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary {
-      background: linear-gradient(90deg, #f7971e, #ffd200);
-      color: #1a1a2e;
-    }
-    .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255,210,0,0.4); }
-    .btn-success {
-      background: linear-gradient(90deg, #11998e, #38ef7d);
-      color: #fff;
-      display: none;
-    }
-    .btn-success:hover { transform: translateY(-2px); }
-    .btn-row {
-      display: flex;
-      gap: 12px;
-      margin-top: 20px;
-      flex-wrap: wrap;
-    }
-    #preview-section { display: none; margin-top: 24px; }
-    #preview-section h3 { margin-bottom: 12px; color: #ffd200; }
-    #output-canvas {
-      width: 100%;
+    .drop-zone {
+      border: 2px dashed #4a4a6a;
       border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.1);
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #12121f;
     }
-    footer {
-      margin-top: 40px;
-      color: #555;
-      font-size: 0.8rem;
+    .drop-zone:hover, .drop-zone.active { border-color: #a78bfa; background: #1e1b38; }
+    .drop-zone .icon { font-size: 3rem; margin-bottom: 12px; }
+    .drop-zone p { color: #aaa; font-size: 0.95rem; }
+    .drop-zone strong { color: #f0f0f0; }
+    #fileInput { display: none; }
+    .file-count { margin-top: 12px; font-size: 0.85rem; color: #a78bfa; font-weight: 600; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      padding: 8px 20px; border-radius: 8px; border: 1px solid #3a3a5e;
+      background: transparent; color: #aaa; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
     }
-    .badge {
-      display: inline-block;
-      background: rgba(255,210,0,0.15);
-      border: 1px solid rgba(255,210,0,0.3);
-      color: #ffd200;
-      border-radius: 20px;
-      padding: 4px 14px;
-      font-size: 0.85rem;
-      margin-bottom: 10px;
+    .tab.active { background: #a78bfa; border-color: #a78bfa; color: #fff; font-weight: 600; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    label { display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 6px; margin-top: 16px; }
+    input[type="text"], input[type="number"], input[type="color"], select, input[type="range"] {
+      width: 100%; padding: 10px 14px; background: #12121f; border: 1px solid #3a3a5e;
+      border-radius: 8px; color: #f0f0f0; font-size: 0.95rem; outline: none; transition: border 0.2s;
+    }
+    input:focus, select:focus { border-color: #a78bfa; }
+    input[type="color"] { padding: 4px 8px; height: 42px; cursor: pointer; }
+    input[type="range"] { padding: 6px 0; cursor: pointer; accent-color: #a78bfa; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .range-row { display: flex; align-items: center; gap: 12px; }
+    .range-row input { flex: 1; }
+    .range-val { font-size: 0.85rem; color: #a78bfa; min-width: 40px; text-align: center; font-weight: 600; }
+
+    .wm-image-drop {
+      border: 2px dashed #4a4a6a; border-radius: 10px; padding: 28px; text-align: center;
+      cursor: pointer; transition: all 0.2s; background: #12121f; margin-top: 8px;
+    }
+    .wm-image-drop:hover { border-color: #a78bfa; }
+    .wm-image-drop p { color: #aaa; font-size: 0.9rem; }
+    #wmImageInput { display: none; }
+    #wmPreviewImg { max-height: 80px; max-width: 200px; margin-top: 10px; border-radius: 6px; display: none; }
+
+    .thumbnails {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 16px;
+    }
+    .thumb-item { position: relative; border-radius: 8px; overflow: hidden; aspect-ratio: 1; background: #12121f; }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb-item .remove-btn {
+      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.7); border: none;
+      color: #fff; border-radius: 50%; width: 22px; height: 22px; cursor: pointer; font-size: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .btn-main {
+      width: 100%; padding: 16px; background: linear-gradient(135deg, #7c3aed, #a78bfa); border: none;
+      border-radius: 12px; color: #fff; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s; margin-top: 8px;
+    }
+    .btn-main:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(167,139,250,0.3); }
+    .btn-main:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .progress-bar-wrap { background: #12121f; border-radius: 8px; height: 10px; margin-top: 16px; overflow: hidden; display: none; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #7c3aed, #a78bfa); border-radius: 8px; transition: width 0.2s; width: 0%; }
+    .progress-text { font-size: 0.85rem; color: #aaa; margin-top: 8px; text-align: center; display: none; }
+
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 16px; }
+    .result-item { background: #12121f; border-radius: 10px; overflow: hidden; border: 1px solid #2a2a3e; }
+    .result-item img { width: 100%; display: block; }
+    .result-item a {
+      display: block; padding: 8px; text-align: center; background: #7c3aed;
+      color: #fff; font-size: 0.8rem; text-decoration: none; font-weight: 600;
+    }
+    .result-item a:hover { background: #a78bfa; }
+
+    .btn-dl-all {
+      display: none; width: 100%; padding: 14px; background: #059669; border: none;
+      border-radius: 12px; color: #fff; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 16px; transition: all 0.2s;
+    }
+    .btn-dl-all:hover { background: #047857; }
+    canvas { display: none; }
+
+    @media (max-width: 600px) {
+      .row { grid-template-columns: 1fr; }
+      header { padding: 16px 20px; }
     }
   </style>
 </head>
 <body>
-  <h1>💧 מוסיף Watermark</h1>
-  <p class="subtitle">העלה תמונה — הוסף חתימה/לוגו בקלות. הכל מתבצע בדפדפן שלך.</p>
+
+<header>
+  <span>💧</span>
+  <h1>Watermark Tool</h1>
+</header>
+
+<div class="container">
 
   <div class="card">
-    <div id="drop-zone" onclick="document.getElementById('file-input').click()">
+    <h2>📁 העלאת תמונות (עד 100)</h2>
+    <div class="drop-zone" id="dropZone">
       <div class="icon">🖼️</div>
-      <strong>גרור תמונה לכאן או לחץ לבחירה</strong>
-      <p>תומך ב־JPG, PNG, WEBP</p>
+      <p><strong>גרירה לכאן</strong> או לחיצה לבחירת תמונות</p>
+      <p style="margin-top:6px">PNG, JPG, WEBP — עד 100 קבצים</p>
+      <div class="file-count" id="fileCount"></div>
     </div>
-    <input type="file" id="file-input" accept="image/*" />
+    <input type="file" id="fileInput" multiple accept="image/*" />
+    <div class="thumbnails" id="thumbnails"></div>
+  </div>
 
-    <div class="controls">
-      <div class="control-group full">
-        <label>טקסט ה-Watermark:</label>
-        <input type="text" id="wm-text" value="© helenny.com" placeholder="הכנס טקסט..." />
+  <div class="card">
+    <h2>⚙️ הגדרות ווטרמארק</h2>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('text')">✏️ טקסט</button>
+      <button class="tab" onclick="switchTab('image')">🖼️ תמונה</button>
+    </div>
+
+    <div class="panel active" id="panelText">
+      <label>טקסט הווטרמארק</label>
+      <input type="text" id="wmText" value="© helenny.com" placeholder="כתבי את הטקסט שלך..." />
+
+      <div class="row">
+        <div>
+          <label>גופן</label>
+          <select id="wmFont">
+            <option>Arial</option>
+            <option>Georgia</option>
+            <option>Verdana</option>
+            <option>Times New Roman</option>
+            <option>Courier New</option>
+            <option>Impact</option>
+          </select>
+        </div>
+        <div>
+          <label>גודל (px)</label>
+          <input type="number" id="wmSize" value="40" min="10" max="300" />
+        </div>
       </div>
 
-      <div class="control-group">
-        <label>מיקום:</label>
-        <select id="wm-position">
+      <div class="row">
+        <div>
+          <label>צבע</label>
+          <input type="color" id="wmColor" value="#ffffff" />
+        </div>
+        <div>
+          <label>סגנון</label>
+          <select id="wmStyle">
+            <option value="normal">רגיל</option>
+            <option value="bold">מודגש</option>
+            <option value="italic">נטוי</option>
+            <option value="bold italic">מודגש + נטוי</option>
+          </select>
+        </div>
+      </div>
+
+      <label>שקיפות</label>
+      <div class="range-row">
+        <input type="range" id="wmOpacity" min="0" max="100" value="60" oninput="document.getElementById('opacityVal').textContent=this.value+'%'" />
+        <span class="range-val" id="opacityVal">60%</span>
+      </div>
+
+      <label>זווית (מעלות)</label>
+      <div class="range-row">
+        <input type="range" id="wmAngle" min="-90" max="90" value="-30" oninput="document.getElementById('angleVal').textContent=this.value+'°'" />
+        <span class="range-val" id="angleVal">-30°</span>
+      </div>
+    </div>
+
+    <div class="panel" id="panelImage">
+      <div class="wm-image-drop" onclick="document.getElementById('wmImageInput').click()">
+        <p>לחצי לבחירת תמונת ווטרמארק (לוגו / חתימה)</p>
+        <p style="margin-top:4px;font-size:0.8rem">PNG עם שקיפות מומלץ</p>
+        <img id="wmPreviewImg" />
+      </div>
+      <input type="file" id="wmImageInput" accept="image/*" />
+
+      <label>גודל (% מהתמונה)</label>
+      <div class="range-row">
+        <input type="range" id="wmImgSize" min="5" max="80" value="25" oninput="document.getElementById('imgSizeVal').textContent=this.value+'%'" />
+        <span class="range-val" id="imgSizeVal">25%</span>
+      </div>
+
+      <label>שקיפות</label>
+      <div class="range-row">
+        <input type="range" id="wmImgOpacity" min="0" max="100" value="70" oninput="document.getElementById('imgOpacityVal').textContent=this.value+'%'" />
+        <span class="range-val" id="imgOpacityVal">70%</span>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:16px">
+      <div>
+        <label>מיקום</label>
+        <select id="wmPosition">
           <option value="bottom-right">ימין למטה</option>
           <option value="bottom-left">שמאל למטה</option>
           <option value="top-right">ימין למעלה</option>
@@ -186,173 +240,235 @@
           <option value="tile">פרוס על כל התמונה</option>
         </select>
       </div>
-
-      <div class="control-group">
-        <label>צבע טקסט:</label>
-        <div class="color-row">
-          <input type="color" id="wm-color" value="#ffffff" />
-          <span id="color-val">#ffffff</span>
-        </div>
+      <div>
+        <label>שוליים (px)</label>
+        <input type="number" id="wmMargin" value="20" min="0" max="200" />
       </div>
-
-      <div class="control-group">
-        <label>גודל גופן:</label>
-        <div class="range-row">
-          <input type="range" id="wm-size" min="10" max="200" value="40" />
-          <span id="size-val">40</span>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <label>שקיפות:</label>
-        <div class="range-row">
-          <input type="range" id="wm-opacity" min="5" max="100" value="50" />
-          <span id="opacity-val">50%</span>
-        </div>
-      </div>
-
-      <div class="control-group">
-        <label>זווית (מעלות):</label>
-        <div class="range-row">
-          <input type="range" id="wm-angle" min="-90" max="90" value="-30" />
-          <span id="angle-val">-30°</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="btn-row">
-      <button class="btn btn-primary" id="process-btn" disabled>💧 הוסף Watermark</button>
-      <button class="btn btn-success" id="download-btn">⬇️ הורד תמונה</button>
-    </div>
-
-    <div id="preview-section">
-      <div class="badge" id="status-badge">תצוגה מקדימה</div>
-      <h3>תוצאה:</h3>
-      <canvas id="output-canvas"></canvas>
     </div>
   </div>
 
-  <footer>כל העיבוד מתבצע מקומית בדפדפן שלך — התמונות אינן נשלחות לשרת</footer>
+  <div class="card">
+    <h2>🚀 עיבוד</h2>
+    <button class="btn-main" id="processBtn" onclick="processImages()">הוסף ווטרמארק לכל התמונות</button>
+    <div class="progress-bar-wrap" id="progressWrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText"></div>
+  </div>
+
+  <div class="card" id="resultsCard" style="display:none">
+    <h2>✅ תמונות מוכנות</h2>
+    <div class="results-grid" id="resultsGrid"></div>
+    <button class="btn-dl-all" id="dlAllBtn" onclick="downloadAll()">⬇️ הורד הכל</button>
+  </div>
+
+</div>
+
+<canvas id="canvas"></canvas>
 
 <script>
-  const dropZone    = document.getElementById('drop-zone');
-  const fileInput   = document.getElementById('file-input');
-  const processBtn  = document.getElementById('process-btn');
-  const downloadBtn = document.getElementById('download-btn');
-  const canvas      = document.getElementById('output-canvas');
-  const ctx         = canvas.getContext('2d');
-  const previewSec  = document.getElementById('preview-section');
-  const statusBadge = document.getElementById('status-badge');
+  let files = [];
+  let resultBlobs = [];
+  let wmImageEl = null;
+  let activeTab = 'text';
 
-  let currentImage = null;
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
 
-  // Live preview controls
-  const controls = ['wm-text','wm-position','wm-color','wm-size','wm-opacity','wm-angle'];
-  controls.forEach(id => {
-    document.getElementById(id).addEventListener('input', () => {
-      updateLabels();
-      if (currentImage) applyWatermark();
+  dropZone.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('active'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
+  dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('active'); addFiles(e.dataTransfer.files); });
+  fileInput.addEventListener('change', e => addFiles(e.target.files));
+
+  function addFiles(newFiles) {
+    for (const f of newFiles) {
+      if (!f.type.startsWith('image/')) continue;
+      if (files.length >= 100) break;
+      files.push(f);
+    }
+    updateThumbnails();
+  }
+
+  function updateThumbnails() {
+    const count = files.length;
+    document.getElementById('fileCount').textContent = count > 0 ? count + ' תמונות נבחרו' : '';
+    const grid = document.getElementById('thumbnails');
+    grid.innerHTML = '';
+    files.forEach((f, i) => {
+      const url = URL.createObjectURL(f);
+      const item = document.createElement('div');
+      item.className = 'thumb-item';
+      item.innerHTML = '<img src="' + url + '"><button class="remove-btn" onclick="removeFile(' + i + ')">✕</button>';
+      grid.appendChild(item);
     });
-  });
-
-  function updateLabels() {
-    document.getElementById('size-val').textContent    = document.getElementById('wm-size').value;
-    document.getElementById('opacity-val').textContent = document.getElementById('wm-opacity').value + '%';
-    document.getElementById('angle-val').textContent   = document.getElementById('wm-angle').value + '°';
-    document.getElementById('color-val').textContent   = document.getElementById('wm-color').value;
   }
 
-  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('dragover');
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) loadImage(file);
-  });
-  fileInput.addEventListener('change', () => {
-    if (fileInput.files[0]) loadImage(fileInput.files[0]);
+  function removeFile(i) {
+    files.splice(i, 1);
+    updateThumbnails();
+  }
+
+  document.getElementById('wmImageInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => { wmImageEl = img; };
+    img.src = url;
+    const prev = document.getElementById('wmPreviewImg');
+    prev.src = url;
+    prev.style.display = 'block';
   });
 
-  function loadImage(file) {
-    const reader = new FileReader();
-    reader.onload = e => {
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (i === 0 && tab === 'text') || (i === 1 && tab === 'image'));
+    });
+    document.getElementById('panelText').classList.toggle('active', tab === 'text');
+    document.getElementById('panelImage').classList.toggle('active', tab === 'image');
+  }
+
+  async function processImages() {
+    if (files.length === 0) { alert('אנא בחרי תמונות תחילה!'); return; }
+    if (activeTab === 'image' && !wmImageEl) { alert('אנא בחרי תמונת ווטרמארק!'); return; }
+
+    const btn = document.getElementById('processBtn');
+    btn.disabled = true;
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('progressText').style.display = 'block';
+    document.getElementById('resultsCard').style.display = 'none';
+    document.getElementById('resultsGrid').innerHTML = '';
+    resultBlobs = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const pct = Math.round((i / files.length) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressText').textContent = 'מעבד ' + (i + 1) + ' מתוך ' + files.length + '...';
+      const blob = await applyWatermark(files[i]);
+      resultBlobs.push({ name: 'wm_' + files[i].name, blob });
+      addResult(blob, 'wm_' + files[i].name);
+      await new Promise(r => setTimeout(r, 10));
+    }
+
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressText').textContent = 'הושלם! ' + files.length + ' תמונות עובדו.';
+    document.getElementById('resultsCard').style.display = 'block';
+    document.getElementById('dlAllBtn').style.display = 'block';
+    btn.disabled = false;
+  }
+
+  function applyWatermark(file) {
+    return new Promise(resolve => {
       const img = new Image();
+      const url = URL.createObjectURL(file);
       img.onload = () => {
-        currentImage = img;
-        processBtn.disabled = false;
-        applyWatermark();
+        const canvas = document.getElementById('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const position = document.getElementById('wmPosition').value;
+        const margin = parseInt(document.getElementById('wmMargin').value) || 20;
+        if (activeTab === 'text') drawTextWatermark(ctx, img.width, img.height, position, margin);
+        else drawImageWatermark(ctx, img.width, img.height, position, margin);
+        canvas.toBlob(blob => { URL.revokeObjectURL(url); resolve(blob); }, 'image/jpeg', 0.95);
       };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+      img.src = url;
+    });
   }
 
-  processBtn.addEventListener('click', () => {
-    if (!currentImage) return;
-    applyWatermark();
-    downloadBtn.style.display = 'inline-block';
-    statusBadge.textContent = '✅ Watermark נוסף!';
-  });
+  function getPos(w, h, ww, wh, position, margin) {
+    if (position === 'bottom-right') return { x: w - ww - margin, y: h - wh - margin };
+    if (position === 'bottom-left')  return { x: margin, y: h - wh - margin };
+    if (position === 'top-right')    return { x: w - ww - margin, y: margin };
+    if (position === 'top-left')     return { x: margin, y: margin };
+    return { x: (w - ww) / 2, y: (h - wh) / 2 };
+  }
 
-  function applyWatermark() {
-    const text     = document.getElementById('wm-text').value || 'Watermark';
-    const position = document.getElementById('wm-position').value;
-    const color    = document.getElementById('wm-color').value;
-    const size     = parseInt(document.getElementById('wm-size').value);
-    const opacity  = parseInt(document.getElementById('wm-opacity').value) / 100;
-    const angle    = parseInt(document.getElementById('wm-angle').value) * Math.PI / 180;
-
-    canvas.width  = currentImage.width;
-    canvas.height = currentImage.height;
-    ctx.drawImage(currentImage, 0, 0);
+  function drawTextWatermark(ctx, w, h, position, margin) {
+    const text = document.getElementById('wmText').value || '© watermark';
+    const size = parseInt(document.getElementById('wmSize').value) || 40;
+    const color = document.getElementById('wmColor').value;
+    const opacity = parseInt(document.getElementById('wmOpacity').value) / 100;
+    const angle = parseInt(document.getElementById('wmAngle').value) * Math.PI / 180;
+    const font = document.getElementById('wmFont').value;
+    const style = document.getElementById('wmStyle').value;
 
     ctx.save();
     ctx.globalAlpha = opacity;
-    ctx.fillStyle   = color;
-    ctx.font        = `bold ${size}px Arial`;
-    ctx.textBaseline = 'middle';
+    ctx.font = style + ' ' + size + 'px ' + font;
+    ctx.fillStyle = color;
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = size / 12;
+    ctx.textBaseline = 'top';
 
-    const padding = 20;
-    const textWidth = ctx.measureText(text).width;
+    const tw = ctx.measureText(text).width;
+    const th = size * 1.2;
 
     if (position === 'tile') {
-      const stepX = textWidth + size * 3;
-      const stepY = size * 3;
-      for (let y = 0; y < canvas.height + stepY; y += stepY) {
-        for (let x = -stepX; x < canvas.width + stepX; x += stepX) {
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(angle);
-          ctx.fillText(text, 0, 0);
-          ctx.restore();
+      const stepX = tw + size * 3;
+      const stepY = th + size * 2;
+      ctx.rotate(angle);
+      for (let y = -h; y < h * 2; y += stepY) {
+        for (let x = -w; x < w * 2; x += stepX) {
+          ctx.strokeText(text, x, y);
+          ctx.fillText(text, x, y);
         }
       }
     } else {
-      let x, y;
-      if (position === 'bottom-right')      { x = canvas.width  - textWidth - padding; y = canvas.height - size / 2 - padding; }
-      else if (position === 'bottom-left')  { x = padding;                              y = canvas.height - size / 2 - padding; }
-      else if (position === 'top-right')    { x = canvas.width  - textWidth - padding; y = size / 2 + padding; }
-      else if (position === 'top-left')     { x = padding;                              y = size / 2 + padding; }
-      else                                   { x = (canvas.width  - textWidth) / 2;     y = canvas.height / 2; }
-
-      ctx.translate(x + textWidth / 2, y);
+      const { x, y } = getPos(w, h, tw, th, position, margin);
+      ctx.translate(x + tw / 2, y + th / 2);
       ctx.rotate(angle);
-      ctx.fillText(text, -textWidth / 2, 0);
+      ctx.strokeText(text, -tw / 2, -th / 2);
+      ctx.fillText(text, -tw / 2, -th / 2);
     }
-
     ctx.restore();
-    previewSec.style.display = 'block';
   }
 
-  downloadBtn.addEventListener('click', () => {
-    const link = document.createElement('a');
-    link.download = 'watermarked.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  });
+  function drawImageWatermark(ctx, w, h, position, margin) {
+    if (!wmImageEl) return;
+    const sizePct = parseInt(document.getElementById('wmImgSize').value) / 100;
+    const opacity = parseInt(document.getElementById('wmImgOpacity').value) / 100;
+    const targetW = w * sizePct;
+    const targetH = (wmImageEl.height / wmImageEl.width) * targetW;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    if (position === 'tile') {
+      const stepX = targetW * 1.5;
+      const stepY = targetH * 1.5;
+      for (let y = 0; y < h; y += stepY)
+        for (let x = 0; x < w; x += stepX)
+          ctx.drawImage(wmImageEl, x, y, targetW, targetH);
+    } else {
+      const { x, y } = getPos(w, h, targetW, targetH, position, margin);
+      ctx.drawImage(wmImageEl, x, y, targetW, targetH);
+    }
+    ctx.restore();
+  }
 
-  updateLabels();
+  function addResult(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const grid = document.getElementById('resultsGrid');
+    const item = document.createElement('div');
+    item.className = 'result-item';
+    item.innerHTML = '<img src="' + url + '" /><a href="' + url + '" download="' + name + '">⬇️ הורד</a>';
+    grid.appendChild(item);
+  }
+
+  async function downloadAll() {
+    for (let i = 0; i < resultBlobs.length; i++) {
+      const { name, blob } = resultBlobs[i];
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.click();
+      await new Promise(r => setTimeout(r, 200));
+      URL.revokeObjectURL(url);
+    }
+  }
 </script>
 </body>
 </html>
